@@ -11,6 +11,17 @@
         <li class="nav-item">
             <a class="nav-link {{ request()->routeIs('member.dashboard') ? 'active' : '' }}" href="{{ route('member.dashboard') }}"><i class="nav-icon cil-speedometer"></i> Dashboard</a>
         </li>
+        @if(!authUser()->is_paid)
+            <li class="nav-item">
+                <a class="nav-link text-warning fw-bold {{ request()->routeIs('member.activate') ? 'active' : '' }}" href="{{ route('member.activate') }}" style="background: rgba(201, 168, 76, 0.15) !important;">
+                    <i class="nav-icon cil-bolt text-warning"></i> Activate Now
+                    <span class="badge bg-warning text-dark ms-auto">Unpaid</span>
+                </a>
+            </li>
+        @endif
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('member.trade') ? 'active' : '' }}" href="{{ route('member.trade') }}"><i class="nav-icon cil-chart-line"></i> Daily Trade / Task</a>
+        </li>
         <li class="nav-item">
             <a class="nav-link" href="{{ route('register', ['sponsor' => authUser()->member_id]) }}" target="_blank"><i class="nav-icon cil-user-follow"></i> Join New User</a>
         </li>

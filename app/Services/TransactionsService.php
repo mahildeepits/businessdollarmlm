@@ -374,5 +374,237 @@ class TransactionsService{
             return response()->json(['status' => false,'message' => $th->getMessage(),'code' => 400]);
         }
     }
+
+    public function trackUserActivationDeposit($request)
+    {
+        $user = authUser();
+        if (!$user) {
+            return response()->json(['status' => false, 'message' => 'Unauthorized'], 401);
+        }
+
+        if ($user->is_paid == 1) {
+            return response()->json([
+                'status' => true,
+                'already_paid' => true,
+                'message' => 'Your account is already active!',
+                'redirect' => route('member.dashboard')
+            ]);
+        }
+
+        $connectedAddress = $user->bep20_wallet_address ?? ($user->wallet_addresses['BEP-20'] ?? null);
+        if (!$connectedAddress) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Connected BEP-20 wallet address is missing. Please contact support or update your profile.',
+                'code' => 400
+            ]);
+        }
+
+        $adminCharges = \App\Models\AdminCharge::first();
+        $activationAmount = (float) ($adminCharges->activation_amount ?? 50.00);
+        $companyAddress = $adminCharges->company_bep20_address ?: env('BEP_20_ADDRESS');
+
+        if (!$companyAddress) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Company deposit address is not configured. Please contact administration.',
+                'code' => 500
+            ]);
+        }
+
+        $contractAddress = '0x55d398326f99059fF775485246999027B3197955'; // USDT BEP-20
+        $inputHash = $request->input('transaction_hash') ? strtolower(trim($request->input('transaction_hash'))) : null;
+
+        // Existing hashes
+        $existingHashes = array_map('strtolower', array_filter(array_merge(
+            Transaction::whereNotNull('transaction_hash')->pluck('transaction_hash')->toArray(),
+            DepositsTracking::whereNotNull('transaction_hash')->pluck('transaction_hash')->toArray()
+        )));
+
+        if ($inputHash && in_array($inputHash, $existingHashes)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'This transaction hash has already been credited to an account.',
+                'code' => 400
+            ]);
+        }
+
+        $matchedTx = null;
+        $NODE_REAL_URL = env('BEP_20_API');
+
+        // Strategy A: If user provided a Tx Hash, check receipt directly
+        if ($inputHash && $NODE_REAL_URL) {
+            try {
+                $res = \Illuminate\Support\Facades\Http::post($NODE_REAL_URL, [
+                    'jsonrpc' => '2.0',
+                    'id' => 1,
+                    'method' => 'eth_getTransactionReceipt',
+                    'params' => [$inputHash]
+                ]);
+
+                if ($res->successful()) {
+                    $receipt = $res->json()['result'] ?? null;
+                    if ($receipt && ($receipt['status'] === '0x1' || $receipt['status'] === 1)) {
+                        foreach ($receipt['logs'] as $log) {
+                            if (strtolower($log['address']) === strtolower($contractAddress) &&
+                                isset($log['topics'][0]) && strtolower($log['topics'][0]) === '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef') {
+                                $from = '0x' . substr($log['topics'][1], 26);
+                                $to = '0x' . substr($log['topics'][2], 26);
+                                $val = hexdec($log['data']) / 1e18;
+
+                                if (strtolower($from) === strtolower($connectedAddress) &&
+                                    strtolower($to) === strtolower($companyAddress) &&
+                                    $val >= ($activationAmount - 0.10)) {
+                                    $matchedTx = [
+                                        'hash' => $inputHash,
+                                        'from' => $from,
+                                        'to' => $to,
+                                        'amount' => $val,
+                                    ];
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::warning("Error checking tx receipt: " . $e->getMessage());
+            }
+        }
+
+        // Strategy B: eth_getLogs for Transfer(userConnected -> company)
+        if (!$matchedTx && $NODE_REAL_URL) {
+            try {
+                $blockRes = \Illuminate\Support\Facades\Http::post($NODE_REAL_URL, [
+                    'jsonrpc' => '2.0', 'id' => 1, 'method' => 'eth_blockNumber', 'params' => []
+                ]);
+                $fromBlock = "0x0";
+                if ($blockRes->successful()) {
+                    $currentBlock = hexdec($blockRes->json()['result'] ?? '0x0');
+                    if ($currentBlock > 15000) {
+                        $fromBlock = '0x' . dechex($currentBlock - 15000);
+                    }
+                }
+
+                $userTopic = '0x000000000000000000000000' . strtolower(substr($connectedAddress, 2));
+                $companyTopic = '0x000000000000000000000000' . strtolower(substr($companyAddress, 2));
+
+                $logsRes = \Illuminate\Support\Facades\Http::post($NODE_REAL_URL, [
+                    'jsonrpc' => '2.0',
+                    'id' => 2,
+                    'method' => 'eth_getLogs',
+                    'params' => [
+                        [
+                            "fromBlock" => $fromBlock,
+                            "toBlock"   => "latest",
+                            "address"   => $contractAddress,
+                            "topics"    => [
+                                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                                $userTopic,
+                                $companyTopic
+                            ]
+                        ]
+                    ]
+                ]);
+
+                if ($logsRes->successful()) {
+                    $rawLogs = $logsRes->json()['result'] ?? [];
+                    foreach ($rawLogs as $tx) {
+                        $txHash = strtolower($tx['transactionHash'] ?? '');
+                        if (in_array($txHash, $existingHashes)) {
+                            continue;
+                        }
+                        $val = hexdec($tx['data'] ?? '0x0') / 1e18;
+                        if ($val >= ($activationAmount - 0.10)) {
+                            $matchedTx = [
+                                'hash' => $txHash,
+                                'from' => $connectedAddress,
+                                'to' => $companyAddress,
+                                'amount' => $val,
+                            ];
+                            break;
+                        }
+                    }
+                }
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::warning("Error in eth_getLogs: " . $e->getMessage());
+            }
+        }
+
+        if (!$matchedTx) {
+            return response()->json([
+                'status' => false,
+                'message' => 'No confirmed deposit of $' . number_format($activationAmount, 2) . ' USDT found yet from your connected wallet ' . $connectedAddress . ' to ' . $companyAddress . '. Please make sure you transferred from your registered wallet and allow 30-60 seconds for block confirmations before clicking Track My Deposit again.',
+                'code' => 404
+            ]);
+        }
+
+        // Matched! Perform activation
+        DB::beginTransaction();
+        try {
+            $txHash = $matchedTx['hash'];
+            $amount = round($matchedTx['amount'], 2);
+
+            DepositsTracking::create([
+                'user_id' => $user->id,
+                'transaction_hash' => $txHash,
+                'type' => 'BEP-20',
+                'paid_from_address' => $connectedAddress,
+                'confirmed_at' => now(),
+            ]);
+
+            $txRecord = Transaction::create([
+                'user_id' => $user->id,
+                'wallet_address' => $connectedAddress,
+                'type' => 'deposit',
+                'amount' => $amount,
+                'transaction_fees' => 0,
+                'net_amount' => $amount,
+                'transaction_hash' => $txHash,
+                'status' => 'success',
+            ]);
+
+            TransactionTracking::create([
+                'user_id'    => $user->id,
+                'type'       => 'deposit',
+                'keyword'    => 'Transaction',
+                'amount'     => $amount,
+                'net_amount' => $amount,
+                'related_id' => $txRecord->id,
+                'remark'     => 'Activation Deposit tracked from connected BEP-20: ' . $connectedAddress,
+            ]);
+
+            \App\Models\UnifiedTransaction::create([
+                'user_id'          => $user->id,
+                'amount'           => $amount,
+                'transaction_type' => 'Credit',
+                'category'         => 'Deposit',
+                'status'           => 'Completed',
+                'tx_hash'          => $txHash,
+                'description'      => 'Account Activation Deposit ($' . number_format($amount, 2) . ')',
+            ]);
+
+            $user->update([
+                'is_paid' => 1,
+                'user_icon' => 'payment-done.png',
+                'activation_date' => now(),
+            ]);
+
+            // Trigger Direct Referral Income & Binary Pair Matching
+            \App\Helpers\RewardHelper::processActivationCommissions($user);
+
+            DB::commit();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Deposit verified successfully! Your account is now active.',
+                'tx_hash' => $txHash,
+                'redirect' => route('member.dashboard')
+            ]);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return response()->json(['status' => false, 'message' => $th->getMessage(), 'code' => 500]);
+        }
+    }
 }
 ?>

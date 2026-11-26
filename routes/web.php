@@ -312,6 +312,10 @@ Route::group(['prefix' => 'member'], function () {
         Route::match(['get', 'post'], 'wallet/deposit', [TransactionsController::class, 'walletDeposit'])->name('wallet.deposit')->middleware('wallet_connected');
         Route::match(['get', 'post'], 'wallet/pin', [TransactionsController::class, 'setTransactionPin'])->name('wallet.pin');
 
+        // Account Activation & Blockchain Deposit Tracking
+        Route::get('activate', [TransactionsController::class, 'activatePage'])->name('member.activate');
+        Route::post('activate/track', [TransactionsController::class, 'trackMyDeposit'])->name('member.activate.track');
+
         // feature
         Route::get('contact/us', [FeaturesController::class, 'contactPage'])->name('contact.us');
         Route::post('contact/submit', [FeaturesController::class, 'contactSubmit'])->name('contact.submit');

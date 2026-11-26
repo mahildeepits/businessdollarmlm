@@ -760,6 +760,10 @@ class User extends Authenticatable
         return $this->allChildMembers()->where('is_paid', 1)->count();
     }
 
+    public function isQualifiedForPairMatching(): bool {
+        return \App\Helpers\RewardHelper::isQualifiedForPairMatching($this);
+    }
+
     public function getWithdrawalLimit() {
         $deposits = $this->getTotalDeposits();
         $directs = $this->getPaidDirectsCount();

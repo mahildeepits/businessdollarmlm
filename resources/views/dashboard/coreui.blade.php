@@ -208,6 +208,32 @@
 @endphp
 <div class="body flex-grow-1 db-dashboard">
   <div class="container-fluid px-3 px-md-4 pb-4">
+    @if(!$user->is_paid)
+      <div class="row mb-3">
+        <div class="col-12">
+          <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #0A192B 0%, #1B3A5C 60%, #28527a 100%); border-radius: 16px; color: #fff; overflow: hidden; border-left: 6px solid #C9A84C !important;">
+            <div class="card-body p-3 p-md-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+              <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="badge bg-warning text-dark fw-bold px-2 py-1"><i class="cil-warning me-1"></i> Account Status: Unpaid</span>
+                  <span class="text-white-50 small">Activation Required</span>
+                </div>
+                <h4 class="fw-bold mb-1 text-white">Activate Your Account to Start Daily Trading</h4>
+                <p class="mb-0 text-white-50" style="font-size: 0.9rem;">
+                  Pay ${{ number_format(\App\Models\AdminCharge::first()->activation_amount ?? 50.00, 2) }} USDT from your connected wallet to start earning $1 daily ROI and unlock binary matching commissions.
+                </p>
+              </div>
+              <div>
+                <a href="{{ route('member.activate') }}" class="btn btn-warning btn-lg px-4 fw-bold shadow text-dark d-inline-flex align-items-center gap-2 text-nowrap" style="background: linear-gradient(105deg, #ECCB7B 0%, #C9A84C 100%); border: none; border-radius: 30px; box-shadow: 0 4px 15px rgba(201, 168, 76, 0.4) !important;">
+                  <i class="cil-bolt"></i> Activate Now &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    @endif
+
     <div class="row mb-3">
       <div class="col-12">
         <div class="db-hero-welcome-card">

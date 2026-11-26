@@ -31,10 +31,16 @@ class RegisterRequest extends FormRequest
             'full_name' => 'required',
             'password' => 'required',
             'email' => 'required|email|unique:users,email',
-            'mobile' => 'required|integer|unique:users,mobile',
+            'mobile' => 'required|numeric|unique:users,mobile',
             'confirm_password' => 'required|same:password',
-            'agent_category_id' => 'required|exists:agent_categories,id',
-            'deposit_amount' => 'required|numeric|min:0',
+            'bep20_wallet_address' => [
+                'required',
+                'string',
+                'regex:/^0x[a-fA-F0-9]{40}$/',
+                'unique:users,bep20_wallet_address',
+            ],
+            'agent_category_id' => 'nullable|exists:agent_categories,id',
+            'deposit_amount' => 'nullable|numeric|min:0',
             'receipt' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
         ];
     }
@@ -42,6 +48,9 @@ class RegisterRequest extends FormRequest
     public function messages()
     {
         return [
+            'bep20_wallet_address.required' => 'Connected BEP-20 Wallet Address is required',
+            'bep20_wallet_address.regex' => 'Please enter a valid BSC / BEP-20 wallet address (starts with 0x and 42 characters)',
+            'bep20_wallet_address.unique' => 'This wallet address is already registered with another account',
             'position.required' => 'Please select a placement position (Left or Right)',
             'position.in' => 'Invalid position selected',
             'card_front.required' => 'Adhaar Front Image is required',

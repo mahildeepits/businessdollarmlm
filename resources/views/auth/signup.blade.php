@@ -143,33 +143,20 @@
                 </div>
             </div>
 
-            <div class="col-md-6">
+            <div class="col-md-12">
                 <div class="form-group">
+                    <label class="text-white-50 small mb-1 d-block"><i class="icon-wallet me-1"></i> Connected Wallet Address (BEP-20 / EVM)*</label>
                     <div class="input-group">
                         <div class="input-group-prepend">
-                            <span class="input-group-text"><i class="icon-layers"></i></span>
+                            <span class="input-group-text"><i class="icon-link"></i></span>
                         </div>
-                        @php
-                            $categories = \App\Models\AgentCategory::pluck('name', 'id')->toArray();
-                        @endphp
-                        {!! Form::select('agent_category_id', $categories, null, ['class'=>'form-control','placeholder'=>'Select Package*']) !!}
+                        {!! Form::text('bep20_wallet_address', null, ['class'=>'form-control font-monospace','placeholder'=>'0x... enter your personal BEP-20 wallet address', 'required' => true, 'pattern' => '^0x[a-fA-F0-9]{40}$']) !!}
                     </div>
-                    @error('agent_category_id')
-                        <span class="text-danger text-info">{{ $message }}</span>
-                    @enderror
-                </div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="form-group">
-                    <div class="input-group">
-                        <div class="input-group-prepend">
-                            <span class="input-group-text"><i class="icon-wallet"></i></span>
-                        </div>
-                        {!! Form::number('deposit_amount', null, ['class'=>'form-control','placeholder'=>'Enter Deposit Amount*','step'=>'0.01','min'=>'0']) !!}
-                    </div>
-                    @error('deposit_amount')
-                        <span class="text-danger text-info">{{ $message }}</span>
+                    <small class="text-muted d-block mt-1" style="font-size: 0.78rem;">
+                        ⚠️ Important: Provide your personal Web3 wallet address (MetaMask, Trust Wallet, etc.). Your activation payment must be sent from this exact address.
+                    </small>
+                    @error('bep20_wallet_address')
+                        <span class="text-danger text-info d-block">{{ $message }}</span>
                     @enderror
                 </div>
             </div>

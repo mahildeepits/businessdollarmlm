@@ -236,21 +236,35 @@ class UsersController extends Controller
     }
 
     public function adminCharges(Request $request){
-
         $details = AdminCharge::first();
         if($request->isMethod('post')){
             $validator = $request->validate([
-                'tds_charges' => 'required|numeric',
-                'admin_charges' => 'required|numeric',
-                'direct_amount' => 'required|numeric',
-                'pair_amount' => 'required|numeric',
-                'capping_of_pair' => 'required|numeric'
+                'tds_charges' => 'nullable|numeric',
+                'admin_charges' => 'nullable|numeric',
+                'direct_amount' => 'nullable|numeric',
+                'direct_income_left' => 'nullable|numeric',
+                'direct_income_right' => 'nullable|numeric',
+                'pair_amount' => 'nullable|numeric',
+                'capping_of_pair' => 'nullable|numeric',
+                'activation_amount' => 'nullable|numeric',
+                'daily_roi_amount' => 'nullable|numeric',
+                'company_bep20_address' => 'nullable|string',
+                'company_qr_image' => 'nullable|image|max:3072',
             ]);
 
             $adminCharges = AdminCharge::firstOrNew();
-            $adminCharges->fill($request->all());
+            $data = $request->except(['_token', 'company_qr_image']);
+
+            if ($request->hasFile('company_qr_image')) {
+                $file = $request->file('company_qr_image');
+                $filename = "company_qr_" . time() . "." . $file->getClientOriginalExtension();
+                $file->move(public_path('images'), $filename);
+                $data['company_qr_image'] = $filename;
+            }
+
+            $adminCharges->fill($data);
             $adminCharges->save();
-            \Session::flash('success','Success|Charges saved successfully!');
+            \Session::flash('success','Success|Charges and system settings saved successfully!');
             return back();
         }
         return view('admin.admin-charges.index',compact('details'));

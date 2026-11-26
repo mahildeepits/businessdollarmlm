@@ -68,6 +68,35 @@ class TransactionsController extends Controller
         return view('wallet.deposit',compact('address','qrCode','type'));
     }
 
+    public function activatePage(Request $request)
+    {
+        $user = authUser();
+        $adminCharges = \App\Models\AdminCharge::first();
+        $activationAmount = (float) ($adminCharges->activation_amount ?? 50.00);
+        $companyAddress = $adminCharges->company_bep20_address ?: env('BEP_20_ADDRESS');
+        $companyQrImage = $adminCharges->company_qr_image ?? null;
+        $userConnectedAddress = $user->bep20_wallet_address ?? ($user->wallet_addresses['BEP-20'] ?? null);
+
+        $qrCodeSvg = null;
+        if (!empty($companyAddress)) {
+            $qrCodeSvg = QrCode::size(220)->generate($companyAddress);
+        }
+
+        return view('wallet.activate', compact(
+            'user',
+            'activationAmount',
+            'companyAddress',
+            'companyQrImage',
+            'userConnectedAddress',
+            'qrCodeSvg'
+        ));
+    }
+
+    public function trackMyDeposit(Request $request)
+    {
+        return (new TransactionsService)->trackUserActivationDeposit($request);
+    }
+
     public function setTransactionPin(Request $request){
         if($request->isMethod('post')){
             return (new TransactionsService)->setTransactionPin($request);
