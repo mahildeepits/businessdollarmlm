@@ -1,0 +1,304 @@
+:root {
+  --brand-blue: #1B3A5C;
+  --brand-blue-dark: #0E2234;
+  --brand-blue-light: #f5f0e1;
+  --brand-blue-border: #dbe4ed;
+  --brand-gold: #C9A84C;
+  --brand-gold-light: #fdf9ee;
+  --brand-gold-border: #e6d396;
+}
+
+body,
+.main-panel {
+  background-color: #f4f6f9 !important;
+}
+
+.default-layout-navbar {
+  border-bottom-color: var(--brand-blue-border) !important;
+}
+
+.nav-welcome-msg,
+.nav-welcome-msg strong {
+  color: #1B3A5C !important;
+}
+
+.nav-user-btn {
+  color: #1B3A5C !important;
+  background: #f7f9fc !important;
+  border-color: var(--brand-blue-border) !important;
+}
+
+.navbar-toggler .icon-menu {
+  color: var(--brand-blue) !important;
+}
+
+.sidebar .nav .nav-item .nav-link i.menu-icon,
+.sidebar .nav .nav-item .nav-link:hover i.menu-icon,
+.sidebar .nav .nav-item.nav-category .nav-link,
+.text-main {
+  color: var(--brand-gold) !important;
+}
+
+.sidebar-profile-role {
+  color: var(--brand-gold) !important;
+  background: var(--brand-gold-light) !important;
+  border-color: var(--brand-gold-border) !important;
+}
+
+.sidebar .nav .nav-item .nav-link:hover,
+.sidebar .nav .sub-menu .nav-item .nav-link:hover {
+  background: rgba(27, 58, 92, 0.07) !important;
+  color: var(--brand-blue) !important;
+}
+
+.sidebar .nav .nav-item.active:not(.navbar-brand-mini-wrapper)>.nav-link,
+.btn-main,
+.bg-main,
+.nav-pills .nav-link.active,
+.nav-pills .show>.nav-link {
+  background: linear-gradient(135deg, #1B3A5C 0%, #28527a 100%) !important;
+  color: #fff !important;
+}
+
+.btn-main:hover {
+  box-shadow: 0 7px 22px rgba(201, 168, 76, 0.35) !important;
+}
+
+.card-title::after {
+  background: var(--brand-gold) !important;
+}
+
+.form-control:focus,
+.input-group:focus-within {
+  border-color: var(--brand-gold) !important;
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.2) !important;
+}
+
+.badge-primary-light {
+  background: rgba(27, 58, 92, 0.1) !important;
+  color: var(--brand-blue) !important;
+}
+
+.db-welcome-card {
+  background: linear-gradient(135deg, #0E2234 0%, #1B3A5C 62%, #28527a 100%) !important;
+  box-shadow: 0 8px 32px rgba(14, 34, 52, 0.25) !important;
+  border: 1px solid rgba(201, 168, 76, 0.25) !important;
+}
+
+.db-wallet-card,
+.db-pkg-header {
+  background: linear-gradient(135deg, #1B3A5C 0%, #28527a 100%) !important;
+  border: 1px solid rgba(201, 168, 76, 0.2) !important;
+}
+
+.db-stat-icon,
+.db-stat-icon[style] {
+  background: #fdf9ee !important;
+  color: #C9A84C !important;
+}
+
+.db-section-link,
+.db-section-link:hover {
+  color: #1B3A5C !important;
+}
+
+.db-progress-fill {
+  background: linear-gradient(90deg, #C9A84C, #e2cb82) !important;
+}
+
+.db-wallet-badge,
+.db-wallet-badge:hover {
+  background: rgba(201, 168, 76, 0.2) !important;
+  border-color: rgba(201, 168, 76, 0.5) !important;
+  color: #fff !important;
+}
+
+.db-welcome-card #referralUrl+button,
+.db-welcome-card button[onclick="copyReferralLink()"] {
+  background: rgba(201, 168, 76, 0.25) !important;
+  border-color: rgba(201, 168, 76, 0.5) !important;
+  color: #fff !important;
+}
+
+.swiper-button-next,
+.swiper-button-prev {
+  color: #1B3A5C !important;
+}
+
+/* ── Full Width Hero Welcome Section ── */
+.db-hero-welcome-card {
+  width: 100%;
+  background: linear-gradient(135deg, #0A192B 0%, #132E4A 50%, #0A192B 100%) !important;
+  border: 1px solid rgba(201, 168, 76, 0.35) !important;
+  border-radius: 18px !important;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(10, 25, 43, 0.25) !important;
+  transition: all 0.3s ease;
+  margin-bottom: 24px;
+}
+
+.db-hero-welcome-card::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -10%;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(201, 168, 76, 0.16) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.db-hero-welcome-card::after {
+  content: '';
+  position: absolute;
+  bottom: -40%;
+  left: -5%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(27, 58, 92, 0.35) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.db-hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.db-hero-logo-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.db-hero-logo {
+  width: 100%;
+  height: 40vh;
+  object-fit: contain;
+  border-radius: 50%;
+  padding: 4px;
+  background: rgba(201, 168, 76, 0.15);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), 0 0 20px rgba(201, 168, 76, 0.25);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.db-hero-logo:hover {
+  transform: scale(1.05);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), 0 0 28px rgba(201, 168, 76, 0.45);
+}
+
+.db-hero-divider {
+  width: 100%;
+  max-width: 380px;
+  height: 2px;
+  margin: 14px auto;
+  background: linear-gradient(90deg, transparent 0%, #C9A84C 25%, #E5CE82 50%, #C9A84C 75%, transparent 100%);
+  position: relative;
+  border-radius: 2px;
+}
+
+.db-hero-divider::after {
+  content: '★';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #C9A84C;
+  font-size: 0.75rem;
+  background: #0E2338;
+  padding: 0 8px;
+  line-height: 1;
+}
+
+.db-hero-title {
+  color: #ffffff !important;
+  font-size: 1.85rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.db-hero-title-highlight {
+  background: linear-gradient(135deg, #ECCB7B 0%, #C9A84C 50%, #E8D394 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.db-hero-subtitle {
+  color: rgba(255, 255, 255, 0.75) !important;
+  font-size: 0.88rem !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.03em;
+}
+
+@media (max-width: 768px) {
+  .db-hero-title {
+    font-size: 1.35rem !important;
+  }
+
+  .db-hero-logo {
+    width: 100%;
+    height: 60vh;
+  }
+
+  .db-hero-divider {
+    max-width: 260px;
+  }
+}
+
+@media (max-width: 575px) {
+  .content-wrapper {
+    padding: 1rem 0.8rem !important;
+  }
+
+  .db-welcome-card {
+    padding: 24px 20px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .db-welcome-title {
+    font-size: 1.45rem !important;
+  }
+
+  /* Give dashboard summary and quick action cards a full, readable phone width. */
+  .content-wrapper .row.g-3.mb-4>.col-md-3.col-6,
+  .content-wrapper .row.g-3.mb-4>.col-md-3.col-sm-6.col-6,
+  .content-wrapper .row.g-3.mb-4>.col-md-3.col-sm-6 {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+  }
+
+  .db-stat-card {
+    min-height: 142px;
+    padding: 22px !important;
+  }
+
+  .db-stat-label {
+    font-size: 0.78rem !important;
+    margin-bottom: 10px !important;
+  }
+
+  .db-stat-value {
+    font-size: 1.55rem !important;
+  }
+
+  .db-stat-sub {
+    font-size: 0.82rem !important;
+  }
+
+  .quick-action-btn {
+    min-height: 112px;
+    padding: 22px 14px !important;
+  }
+
+  .quick-action-btn i {
+    font-size: 1.75rem !important;
+  }
+
+  .quick-action-btn span {
+    font-size: 0.9rem !important;
+  }
+}
