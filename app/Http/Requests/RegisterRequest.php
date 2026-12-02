@@ -32,7 +32,7 @@ class RegisterRequest extends FormRequest
             'mobile' => 'required|numeric|unique:users,mobile',
             'confirm_password' => 'required|same:password',
             'bep20_wallet_address' => [
-                'required',
+                'nullable',
                 'string',
                 'regex:/^0x[a-fA-F0-9]{40}$/',
                 'unique:users,bep20_wallet_address',

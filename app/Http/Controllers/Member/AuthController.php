@@ -80,7 +80,7 @@ class AuthController extends Controller
             'mobile' => 'required|numeric',
             'password' => 'required|min:6',
             'sponsor' => 'required|exists:users,member_id',
-            'bep20_wallet_address' => 'required|string|regex:/^0x[a-fA-F0-9]{40}$/|unique:users,bep20_wallet_address',
+            'bep20_wallet_address' => 'nullable|string|regex:/^0x[a-fA-F0-9]{40}$/|unique:users,bep20_wallet_address',
             'agent_category_id' => 'nullable|exists:agent_categories,id',
             'deposit_amount' => 'nullable|numeric|min:0',
         ]);
@@ -166,7 +166,7 @@ class AuthController extends Controller
             $member_id = generateUniqueMemberId($prefix,$memberIds);
             
             $sponsor = $details['sponsor'];
-            $bep20Address = isset($details['bep20_wallet_address']) ? strtolower(trim($details['bep20_wallet_address'])) : null;
+            $bep20Address = !empty($details['bep20_wallet_address']) ? strtolower(trim($details['bep20_wallet_address'])) : null;
 
             $userModel = new User;
             $userModel->name = $details['full_name'];

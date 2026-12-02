@@ -296,6 +296,9 @@
 <div class="body flex-grow-1 db-dashboard">
   <div class="container-fluid px-3 px-md-4 pb-4">
     @if(!$user->is_paid)
+      @php
+        $hasWalletAddress = !empty($user->bep20_wallet_address) || !empty($user->wallet_addresses['BEP-20']);
+      @endphp
       <div class="row mb-3">
         <div class="col-12">
           <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #0A192B 0%, #1B3A5C 60%, #28527a 100%); border-radius: 16px; color: #fff; overflow: hidden; border-left: 6px solid #C9A84C !important;">
@@ -308,9 +311,17 @@
                 <h4 class="fw-bold mb-1 text-white">Activate Your Account to Start Daily Trading</h4>
                 <p class="mb-0 text-white-50" style="font-size: 0.9rem;">
                   Pay ${{ number_format(\App\Models\AdminCharge::first()->activation_amount ?? 50.00, 2) }} USDT from your connected wallet to start earning $1 daily ROI and unlock 10-level IB Income commissions.
+                  @if(!$hasWalletAddress)
+                    <span class="d-block mt-1 text-warning">You haven't connected a BEP-20 wallet address yet — add it before sending your activation deposit.</span>
+                  @endif
                 </p>
               </div>
-              <div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                @if(!$hasWalletAddress)
+                  <a href="{{ route('edit.wallet.address') }}" class="btn btn-outline-warning btn-lg px-3 fw-bold d-inline-flex align-items-center gap-2 text-nowrap" style="border-radius: 30px; color: #ECCB7B; border-color: rgba(236, 203, 123, 0.7);">
+                    <i class="cil-wallet"></i> Add Wallet Address
+                  </a>
+                @endif
                 <a href="{{ route('member.activate') }}" class="btn btn-warning btn-lg px-4 fw-bold shadow text-dark d-inline-flex align-items-center gap-2 text-nowrap" style="background: linear-gradient(105deg, #ECCB7B 0%, #C9A84C 100%); border: none; border-radius: 30px; box-shadow: 0 4px 15px rgba(201, 168, 76, 0.4) !important;">
                   <i class="cil-bolt"></i> Activate Now &rarr;
                 </a>

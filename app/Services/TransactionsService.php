@@ -14,11 +14,17 @@ use Illuminate\Support\Facades\Hash;
 class TransactionsService{
     public function editWalletAddress($request)
     {
-        $validator = Validator::make($request->all(), [
-            'wallet_address' => 'required',
+        $rules = [
+            'wallet_address' => ['required', 'string'],
             'type' => 'required',
             'otp' => 'required_unless:skip_otp,1',
-        ], [
+        ];
+        if (strtoupper((string) $request->type) === 'BEP-20') {
+            $rules['wallet_address'][] = 'regex:/^0x[a-fA-F0-9]{40}$/';
+        }
+
+        $validator = Validator::make($request->all(), $rules, [
+            'wallet_address.regex' => 'Please enter a valid BSC / BEP-20 wallet address (starts with 0x and 42 characters)',
             'otp.required_unless' => 'OTP is required',
         ]);
 
@@ -37,7 +43,7 @@ class TransactionsService{
             }
         }
 
-        $address = $request->wallet_address;
+        $address = strtolower(trim($request->wallet_address));
         $type = $request->type;
 
         // Restriction: Ensure the wallet address is unique across all users (excluding current user)
@@ -395,7 +401,7 @@ class TransactionsService{
         if (!$connectedAddress) {
             return response()->json([
                 'status' => false,
-                'message' => 'Connected BEP-20 wallet address is missing. Please contact support or update your profile.',
+                'message' => 'Connected BEP-20 wallet address is missing. Please add your BEP-20 wallet address from Wallet Address settings first.',
                 'code' => 400
             ]);
         }

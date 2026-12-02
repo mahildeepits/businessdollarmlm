@@ -40,7 +40,7 @@ $userWallets = $user->wallet_addresses ?? [];
                                 <div class="col-12">
                                     <div class="form-group my-2">
                                         <label for="wallet_address">Wallet Address <span class="text-danger">*</span></label>
-                                        <input type="text" name="wallet_address" class="form-control" value="{{$userWallets['BEP-20'] ?? ''}}" id="wallet_address" placeholder="Enter your wallet address">
+                                        <input type="text" name="wallet_address" class="form-control font-monospace" value="{{ $user->bep20_wallet_address ?? ($userWallets['BEP-20'] ?? '') }}" id="wallet_address" placeholder="0x... enter your personal BEP-20 wallet address">
                                     </div>
                                 </div>
 

@@ -91,17 +91,32 @@
 
             <div class="p-4 p-md-5">
                 {{-- Compulsory Warning Alert --}}
-                <div class="alert alert-warning border-0 d-flex gap-3 align-items-start p-3 mb-4" style="background: rgba(201, 168, 76, 0.12); border-left: 5px solid #C9A84C !important; border-radius: 10px;">
-                    <i class="cil-warning text-warning" style="font-size: 1.6rem; flex-shrink: 0; margin-top: 2px;"></i>
-                    <div style="font-size: 0.88rem; color: #4a3b1a;">
-                        <strong class="d-block mb-1 text-dark" style="font-size: 0.95rem;">Compulsory Connected Wallet Requirement:</strong>
-                        You <strong>MUST</strong> send this ${{ number_format($activationAmount, 2) }} deposit from your registered connected wallet:
-                        <div class="font-monospace fw-bold mt-1 text-primary" style="word-break: break-all;">
-                            {{ $userConnectedAddress ?? 'No connected wallet registered' }}
+                @if(!empty($userConnectedAddress))
+                    <div class="alert alert-warning border-0 d-flex gap-3 align-items-start p-3 mb-4" style="background: rgba(201, 168, 76, 0.12); border-left: 5px solid #C9A84C !important; border-radius: 10px;">
+                        <i class="cil-warning text-warning" style="font-size: 1.6rem; flex-shrink: 0; margin-top: 2px;"></i>
+                        <div style="font-size: 0.88rem; color: #4a3b1a;">
+                            <strong class="d-block mb-1 text-dark" style="font-size: 0.95rem;">Compulsory Connected Wallet Requirement:</strong>
+                            You <strong>MUST</strong> send this ${{ number_format($activationAmount, 2) }} deposit from your registered connected wallet:
+                            <div class="font-monospace fw-bold mt-1 text-primary" style="word-break: break-all;">
+                                {{ $userConnectedAddress }}
+                            </div>
+                            <small class="d-block mt-1 text-muted">Transfers sent from any other address cannot be verified by our automated tracking system.</small>
                         </div>
-                        <small class="d-block mt-1 text-muted">Transfers sent from any other address cannot be verified by our automated tracking system.</small>
                     </div>
-                </div>
+                @else
+                    <div class="alert alert-danger border-0 d-flex flex-column flex-md-row gap-3 align-items-md-center justify-content-between p-3 mb-4" style="background: rgba(220, 53, 69, 0.08); border-left: 5px solid #dc3545 !important; border-radius: 10px;">
+                        <div class="d-flex gap-3 align-items-start">
+                            <i class="cil-warning text-danger" style="font-size: 1.6rem; flex-shrink: 0; margin-top: 2px;"></i>
+                            <div style="font-size: 0.88rem; color: #58151c;">
+                                <strong class="d-block mb-1 text-dark" style="font-size: 0.95rem;">No BEP-20 Wallet Connected Yet</strong>
+                                Please add your personal BEP-20 wallet address before sending your ${{ number_format($activationAmount, 2) }} activation deposit so our system can verify your transfer.
+                            </div>
+                        </div>
+                        <a href="{{ route('edit.wallet.address') }}" class="btn btn-danger fw-bold text-nowrap rounded-pill px-3 py-2">
+                            <i class="cil-wallet me-1"></i> Add Wallet Address
+                        </a>
+                    </div>
+                @endif
 
                 {{-- QR Code & Wallet Address --}}
                 <div class="text-center mb-4">
@@ -142,9 +157,9 @@
                     {{-- Feedback Alert Box --}}
                     <div id="trackingFeedback" class="alert d-none mb-3 py-2 px-3" style="border-radius: 10px; font-size: 0.9rem;"></div>
 
-                    <button type="button" id="btnTrackDeposit" class="btn btn-track w-100 py-3 d-flex align-items-center justify-content-center gap-2" onclick="trackMyDeposit()">
+                    <button type="button" id="btnTrackDeposit" class="btn btn-track w-100 py-3 d-flex align-items-center justify-content-center gap-2" onclick="trackMyDeposit()" {{ empty($userConnectedAddress) ? 'disabled' : '' }}>
                         <i class="cil-reload" id="trackBtnIcon"></i>
-                        <span id="trackBtnText">Track My Deposit</span>
+                        <span id="trackBtnText">{{ empty($userConnectedAddress) ? 'Add Wallet Address First to Track Deposit' : 'Track My Deposit' }}</span>
                     </button>
                 </div>
             </div>
