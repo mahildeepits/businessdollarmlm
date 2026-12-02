@@ -25,9 +25,7 @@ class RegisterRequest extends FormRequest
     {
         return [
 //            'epin' => 'required',
-            'sponsor' => 'required',
-            'position' => 'required|in:left,right',
-            'parent_id' => 'nullable',
+            'sponsor' => 'required|exists:users,member_id',
             'full_name' => 'required',
             'password' => 'required',
             'email' => 'required|email|unique:users,email',

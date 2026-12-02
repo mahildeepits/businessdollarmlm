@@ -94,7 +94,7 @@
                                 <table class="table table-striped table-bordered">
                                     <thead>
                                     <tr class="text-center">
-                                        <th>Matching Income</th>
+                                        <th>Bonus Income</th>
                                         <th>Direct Income</th>
                                         <th>Level Income</th>
                                         <th>Date</th>

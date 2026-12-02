@@ -250,11 +250,8 @@ class RewardHelper
 
     public static function processActivationCommissions($user)
     {
-        // 1. Distribute Direct Referral Income (Left or Right)
+        // Distribute Direct Referral Income to direct sponsor
         self::distributeDirectIncome($user);
-
-        // 2. Update Binary Carries and Settle Pairs
-        self::updateBinaryCarriesAndPairs($user);
     }
 
     public static function distributeDirectIncome($newUser)
@@ -269,11 +266,7 @@ class RewardHelper
             return;
         }
 
-        // Determine left vs right direct amount
-        $leg = strtolower($newUser->parent_leg ?? 'left');
-        $directAmount = ($leg === 'right')
-            ? (float) ($adminCharges->direct_income_right ?? $adminCharges->direct_amount ?? 0)
-            : (float) ($adminCharges->direct_income_left ?? $adminCharges->direct_amount ?? 0);
+        $directAmount = (float) ($adminCharges->direct_amount ?? 0);
 
         if ($directAmount <= 0) {
             return;
@@ -300,7 +293,7 @@ class RewardHelper
             'transaction_fee' => $tds + $adminCharge,
             'net_amount'      => $netAmount,
             'related_id'      => $payout->id,
-            'remark'          => 'Direct Referral Income from ' . $newUser->member_id . ' (' . ucfirst($leg) . ' Leg)',
+            'remark'          => 'Direct Referral Income from ' . $newUser->member_id,
             'from_user'       => $newUser->id,
         ]);
 
@@ -310,138 +303,23 @@ class RewardHelper
             'transaction_type' => 'Credit',
             'category'         => 'Direct Income',
             'status'           => 'Completed',
-            'description'      => 'Direct Referral Income from ' . $newUser->member_id . ' (' . ucfirst($leg) . ' Leg)',
+            'description'      => 'Direct Referral Income from ' . $newUser->member_id,
         ]);
-
-        // Check if sponsor just qualified for pair matching (1 Left + 1 Right paid directs)
-        if (self::isQualifiedForPairMatching($sponsor)) {
-            self::settlePairsForUser($sponsor);
-        }
     }
 
     public static function isQualifiedForPairMatching($user)
     {
-        if (!$user || $user->is_paid != 1) {
-            return false;
-        }
-
-        // Must have at least 1 paid direct on Left AND 1 paid direct on Right
-        $leftPaidDirects = User::where('sponsor_id', $user->member_id)
-            ->where('parent_leg', 'left')
-            ->where('is_paid', 1)
-            ->count();
-
-        $rightPaidDirects = User::where('sponsor_id', $user->member_id)
-            ->where('parent_leg', 'right')
-            ->where('is_paid', 1)
-            ->count();
-
-        return ($leftPaidDirects >= 1 && $rightPaidDirects >= 1);
+        return false; // Binary pair matching disabled for Level Tree architecture
     }
 
     public static function updateBinaryCarriesAndPairs($currentMember)
     {
-        $parent = $currentMember->parent;
-        if (!$parent || in_array($parent->member_id, ['Company', 'company'])) {
-            return;
-        }
-
-        $isLeft = ($parent->left_child_id == $currentMember->id);
-
-        $pairCarry = \App\Models\PairCarry::firstOrCreate(['user_id' => $parent->member_id], [
-            'left_carry' => 0,
-            'right_carry' => 0,
-        ]);
-
-        if ($isLeft) {
-            $pairCarry->left_carry += 1;
-        } else {
-            $pairCarry->right_carry += 1;
-        }
-        $pairCarry->save();
-
-        // Check if parent qualifies for pair income (1 Paid Left Direct + 1 Paid Right Direct)
-        if (self::isQualifiedForPairMatching($parent)) {
-            self::settlePairsForUser($parent, $pairCarry);
-        }
-
-        // Recursively propagate to the next ancestor
-        self::updateBinaryCarriesAndPairs($parent);
+        return; // Binary carries disabled for Level Tree architecture
     }
 
     public static function settlePairsForUser($user, $pairCarry = null)
     {
-        if (!$pairCarry) {
-            $pairCarry = \App\Models\PairCarry::where('user_id', $user->member_id)->first();
-        }
-        if (!$pairCarry || $pairCarry->left_carry < 1 || $pairCarry->right_carry < 1) {
-            return;
-        }
-
-        $adminCharges = AdminCharge::first();
-        if (!$adminCharges) {
-            return;
-        }
-
-        $pairAmount = (float) ($adminCharges->pair_amount ?? 0);
-        $dailyCapping = (int) ($adminCharges->capping_of_pair ?? 0); // 0 = unlimited
-
-        // 1:1 match
-        $availablePairs = min($pairCarry->left_carry, $pairCarry->right_carry);
-        if ($availablePairs <= 0 || $pairAmount <= 0) {
-            return;
-        }
-
-        // Check daily capping if capping > 0
-        $pairsToPay = $availablePairs;
-        if ($dailyCapping > 0) {
-            $todayPairsPaid = (int) Payout::where('username', $user->member_id)
-                ->whereDate('created_at', now()->toDateString())
-                ->sum('pair_count');
-
-            $remainingCap = max(0, $dailyCapping - $todayPairsPaid);
-            if ($remainingCap <= 0) {
-                // Capped for today; volume stays in carry forward for future days
-                return;
-            }
-            $pairsToPay = min($availablePairs, $remainingCap);
-        }
-
-        if ($pairsToPay <= 0) {
-            return;
-        }
-
-        // Deduct matched pairs from carries
-        $pairCarry->left_carry -= $pairsToPay;
-        $pairCarry->right_carry -= $pairsToPay;
-        $pairCarry->save();
-
-        $grossAmount = round($pairsToPay * $pairAmount, 2);
-        $tds = round(($grossAmount * ($adminCharges->tds_charges ?? 0)) / 100, 2);
-        $adminFee = round((($grossAmount - $tds) * ($adminCharges->admin_charges ?? 0)) / 100, 2);
-        $netAmount = round($grossAmount - $tds - $adminFee, 2);
-
-        // Record in Payout
-        Payout::create([
-            'username'     => $user->member_id,
-            'pair_count'   => $pairsToPay,
-            'direct_income'=> 0,
-            'tds'          => $tds,
-            'admin_charge' => $adminFee,
-            'pair_amount'  => $pairAmount,
-            'net_amount'   => $netAmount,
-            'tree'         => 1,
-        ]);
-
-        // Record in UnifiedTransaction
-        \App\Models\UnifiedTransaction::create([
-            'user_id'          => $user->id,
-            'amount'           => $netAmount,
-            'transaction_type' => 'Credit',
-            'category'         => 'Pair Match Income',
-            'status'           => 'Completed',
-            'description'      => 'Binary Pair Match Income (' . $pairsToPay . ' Pair(s) @ $' . number_format($pairAmount, 2) . ')',
-        ]);
+        return; // Binary pair settlement disabled for Level Tree architecture
     }
 
     public static function directIncome($user_id){

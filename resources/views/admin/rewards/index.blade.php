@@ -111,7 +111,7 @@
                                 <tr>
                                     <th>#</th>
                                     <th>Image</th>
-                                    <th>Pairs</th>
+                                    <th>Direct Count</th>
                                     <th>Name</th>
                                     <th>Amount</th>
                                     <th>Days</th>

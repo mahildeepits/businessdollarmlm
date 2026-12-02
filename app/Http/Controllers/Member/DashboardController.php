@@ -49,10 +49,19 @@ class DashboardController extends Controller
             ->orderBy('id', 'desc')
             ->get();
 
-        $leftUsersCount = $user->left_users_count;
-        $rightUsersCount = $user->right_users_count;
+        $directUsersCount = $user->allChildMembers()->count();
+        $paidDirectsCount = $user->allChildMembers()->where('is_paid', 1)->count();
+        $unlockedLevels = min(10, $paidDirectsCount);
         $totalUsersCount = $user->total_users_count;
         $activationDate = $user->activation_date;
+
+        $totalDeposits = (float) $user->getTotalDeposits();
+        if ($user->is_paid && $totalDeposits <= 0) {
+            $packageAmount = (float) ($user->agentCategory()?->unlock_balance ?? (AdminCharge::first()->activation_amount ?? 50.00));
+        } else {
+            $packageAmount = $totalDeposits;
+        }
+        $idStatus = $user->is_blocked ? 'BLOCKED' : ($user->is_paid ? 'ACTIVE' : 'INACTIVE');
 
         return view('dashboard.coreui', compact(
             'activeMembers',
@@ -65,10 +74,13 @@ class DashboardController extends Controller
             'trafficCounts',
             'user',
             'userTransations',
-            'leftUsersCount',
-            'rightUsersCount',
+            'directUsersCount',
+            'paidDirectsCount',
+            'unlockedLevels',
             'totalUsersCount',
-            'activationDate'
+            'activationDate',
+            'packageAmount',
+            'idStatus'
         ));
     }
 
@@ -128,9 +140,7 @@ class DashboardController extends Controller
     }
 
     public function generateUsersPayout($userModel){
-        $authController = new AuthController;
-        $chargesModel = AdminCharge::first();
-        $authController->generatePayoutForSingleUser($userModel,$chargesModel);
+        RewardHelper::processActivationCommissions($userModel);
         RewardHelper::giveRewards();
     }
     public function exploreCategory($id){

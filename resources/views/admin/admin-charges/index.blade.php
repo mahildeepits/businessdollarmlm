@@ -57,37 +57,10 @@
                                         </div>
 
                                         <div class="col-md-4 mb-3">
-                                            {!! Form::label('direct_income_left','Direct Left Referral Income ($)') !!}
-                                            {!! Form::number('direct_income_left', null, ['class'=>'form-control', 'step'=>'0.01', 'placeholder'=>'Income for direct on Left leg']) !!}
-                                            <small class="text-muted">Commission awarded to sponsor when direct is placed on Left leg.</small>
-                                            @error('direct_income_left')
-                                                <span class="help-block text-danger d-block">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-
-                                        <div class="col-md-4 mb-3">
-                                            {!! Form::label('direct_income_right','Direct Right Referral Income ($)') !!}
-                                            {!! Form::number('direct_income_right', null, ['class'=>'form-control', 'step'=>'0.01', 'placeholder'=>'Income for direct on Right leg']) !!}
-                                            <small class="text-muted">Commission awarded to sponsor when direct is placed on Right leg.</small>
-                                            @error('direct_income_right')
-                                                <span class="help-block text-danger d-block">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-
-                                        <div class="col-md-4 mb-3">
-                                            {!! Form::label('pair_amount','Pair Match Income ($)') !!}
-                                            {!! Form::number('pair_amount', null, ['class'=>'form-control', 'step'=>'0.01', 'placeholder'=>'Income per 1:1 pair match']) !!}
-                                            <small class="text-muted">Commission per 1:1 Left:Right matched pair.</small>
-                                            @error('pair_amount')
-                                                <span class="help-block text-danger d-block">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-
-                                        <div class="col-md-4 mb-3">
-                                            {!! Form::label('capping_of_pair','Daily Pair Capping (0 for Unlimited)') !!}
-                                            {!! Form::number('capping_of_pair', null, ['class'=>'form-control', 'placeholder'=>'Enter max pairs per day or 0 for unlimited']) !!}
-                                            <small class="text-muted">Set 0 for unlimited pairs; otherwise limits daily matched pairs.</small>
-                                            @error('capping_of_pair')
+                                            {!! Form::label('direct_amount','Direct Referral Income ($)') !!}
+                                            {!! Form::number('direct_amount', null, ['class'=>'form-control', 'step'=>'0.01', 'placeholder'=>'Enter direct referral commission']) !!}
+                                            <small class="text-muted">Commission awarded to direct sponsor upon user activation.</small>
+                                            @error('direct_amount')
                                                 <span class="help-block text-danger d-block">{{ $message }}</span>
                                             @enderror
                                         </div>

@@ -17,7 +17,6 @@
     @endif
 
     {!! Form::open(['route'=>'register','class'=>'pt-3','method'=>'POST','files'=>true]) !!}
-        {!! Form::hidden('parent_id',request()->parent) !!}
         
         @php
             $pin = request()->pin;
@@ -54,20 +53,6 @@
                     <div id="sponsor_info" class="invalid-feedback d-block mt-1" style="font-size: 0.85rem;"></div>
                     {!! Form::hidden('sponsor_name',null) !!}
                     @error('sponsor')
-                        <span class="text-danger text-info">{{ $message }}</span>
-                    @enderror
-                </div>
-            </div>
-            
-            <div class="col-md-6">
-                <div class="form-group">
-                    <div class="input-group">
-                        <div class="input-group-prepend">
-                            <span class="input-group-text"><i class="icon-directions"></i></span>
-                        </div>
-                        {!! Form::select('position', ['left' => 'Left', 'right' => 'Right'], request()->position, ['class'=>'form-control', 'placeholder'=>'Select Position (Left / Right)*', 'required' => true]) !!}
-                    </div>
-                    @error('position')
                         <span class="text-danger text-info">{{ $message }}</span>
                     @enderror
                 </div>

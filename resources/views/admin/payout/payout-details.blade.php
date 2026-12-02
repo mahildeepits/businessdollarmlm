@@ -77,7 +77,7 @@
                             <tr>
                                 <th>#</th>
                                 <th>Member ID</th>
-                                <th>Pair Amount</th>
+                                <th>Bonus Amount</th>
                                 <th>TDS</th>
                                 <th>Admin Charges</th>
                                 <th>Net Amount</th>

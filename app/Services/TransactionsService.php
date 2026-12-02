@@ -590,7 +590,7 @@ class TransactionsService{
                 'activation_date' => now(),
             ]);
 
-            // Trigger Direct Referral Income & Binary Pair Matching
+            // Trigger Direct Referral Income & Level Plan Activation
             \App\Helpers\RewardHelper::processActivationCommissions($user);
 
             DB::commit();

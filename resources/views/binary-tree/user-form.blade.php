@@ -34,15 +34,6 @@
                         @enderror
                     </div>
                     <div class="col-sm-6">
-                        {!! Form::label('position','Position*') !!}
-                        {!! Form::select('position',['left'=>'Left','right'=>'Right'],request()->position,['class'=>'form-control','placeholder'=>'Select Position','required'=>true]) !!}
-                        @error('position')
-                            <span class="text-danger text-info">
-                                {{ $message }}
-                            </span>
-                        @enderror
-                    </div>
-                    <div class="col-sm-6">
                         {!! Form::label('sponsor_name','Sponsor Name*') !!}
                         {!! Form::text('sponsor_name',null,['class'=>'form-control','placeholder'=>'Sponsor Name','readonly']) !!}
                         @error('sponsor_name')

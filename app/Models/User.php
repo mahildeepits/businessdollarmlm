@@ -334,8 +334,7 @@ class User extends Authenticatable
     {
         $activeMembers = $this->allPiadChildsExceptSelf()->count();
         $inactiveMembers = $this->allUnPaidChildsExceptSelf()->count();
-        $totalMembers = $activeMembers + $inactiveMembers;
-        return max($totalMembers, $this->left_users_count + $this->right_users_count);
+        return $activeMembers + $inactiveMembers;
     }
 
     public function getActivationDateAttribute()

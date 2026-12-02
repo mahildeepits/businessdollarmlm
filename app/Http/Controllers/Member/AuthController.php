@@ -80,8 +80,6 @@ class AuthController extends Controller
             'mobile' => 'required|numeric',
             'password' => 'required|min:6',
             'sponsor' => 'required|exists:users,member_id',
-            'position' => 'required|in:left,right',
-            'parent_id' => 'nullable',
             'bep20_wallet_address' => 'required|string|regex:/^0x[a-fA-F0-9]{40}$/|unique:users,bep20_wallet_address',
             'agent_category_id' => 'nullable|exists:agent_categories,id',
             'deposit_amount' => 'nullable|numeric|min:0',
@@ -167,7 +165,6 @@ class AuthController extends Controller
             $prefix = $adminSettings->id_prefix ?? 'HM';
             $member_id = generateUniqueMemberId($prefix,$memberIds);
             
-            $position = $details['position'] ?? 'left';
             $sponsor = $details['sponsor'];
             $bep20Address = isset($details['bep20_wallet_address']) ? strtolower(trim($details['bep20_wallet_address'])) : null;
 
@@ -176,12 +173,13 @@ class AuthController extends Controller
             $userModel->email = $details['email'];
             $userModel->mobile = $details['mobile'];
             $userModel->sponsor_id = $sponsor;
+            $userModel->parent_id = $sponsor;
+            $userModel->parent_leg = null;
             $userModel->member_id = $member_id;
             $userModel->registration_ip = $request->ip();
             $userModel->password = \Hash::make($details['password']);
             $userModel->enc_password = \Crypt::encrypt($details['password']);
             $userModel->role = 3;
-            $userModel->parent_leg = $position;
             $userModel->is_paid = 0; // Unpaid until activation
             $userModel->user_icon = 'userunpaid.png';
             $userModel->bep20_wallet_address = $bep20Address;
@@ -190,23 +188,8 @@ class AuthController extends Controller
             }
             $userModel->save();
 
-            // Determine binary parent and create Position record
-            $parent_id = $this->putPositions($userModel, $details);
-            $userModel->parent_id = $parent_id;
-            $userModel->parent_leg = $position;
-            $userModel->save();
-
-            // Associate with parent binary slot and update tree counts
-            $parentMember = User::where('member_id', $parent_id)->first();
-            if ($parentMember) {
-                if ($position == 'left') {
-                    $parentMember->leftChild()->associate($userModel);
-                } else {
-                    $parentMember->rightChild()->associate($userModel);
-                }
-                $parentMember->save();
-                $this->updateParentCounts($userModel);
-            }
+            // In Level Tree, user is placed directly under sponsor and upline string is updated
+            $this->updateParentString($userModel);
 
             $registerDetails = $details;
             $registerDetails['user_id'] = $userModel->member_id;
@@ -228,7 +211,6 @@ class AuthController extends Controller
             if(isset($details['epin']) && $details['epin'] != '1231231'){
                 Epin::where(['pin_no'=>$details['epin']])->update(['used_by'=>$userModel->id,'used_at'=>Carbon::now()->format('Y-m-d H:i:s')]);
             }
-            $this->updateParentString($userModel);
             
             if($epin != null){
                 $data = [

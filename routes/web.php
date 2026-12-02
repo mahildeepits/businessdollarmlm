@@ -105,7 +105,7 @@ Route::group(['prefix' => 'admin'], function () {
 
         //Payout Report
         Route::get('payout/report', [PayoutControllerAlias::class, 'index'])->name('admin.payout.report');
-        Route::post('generate/payout', ['as' => 'admin.generate.payout', 'uses' => 'PayoutController@generatePayout']);
+        Route::post('generate/payout', [PayoutControllerAlias::class, 'generatePayout'])->name('admin.generate.payout');
 
         Route::match(['get', 'post'], 'payout/details', [PayoutControllerAlias::class, 'payoutDetails'])->name('admin.payout.details');
         Route::get('payout/details/set/paid/{id}', [PayoutControllerAlias::class, 'setPayoutAsPaid'])->name('admin.payout.setpaid');
@@ -127,7 +127,7 @@ Route::group(['prefix' => 'admin'], function () {
         Route::get('deletedproduct', [ProductController::class, 'Deleted_product_list'])->name('admin.deleted.product');
 
         //Orders
-        Route::get('order', [OrderController::class, 'index'])->name('admin.orders');
+        // Route::get('order', [OrderController::class, 'index'])->name('admin.orders');
 
         Route::match(['get', 'post'], 'pancard/report', [PancardController::class, 'index'])->name('pancard.report');
         Route::match(['get', 'post'], 'transfer/pins', [AdminPinController::class, 'transferPin'])->name('admin.transfer.pins');

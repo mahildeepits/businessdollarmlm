@@ -22,7 +22,7 @@
   .db-hero-welcome-card { width:100%; aspect-ratio:2.64/1; min-height:210px; overflow:hidden; border:4px double #bd9336; border-radius:4px; background:#f4edda; box-shadow:0 9px 22px rgba(73,54,17,.14); }
   .db-hero-welcome-card picture,.db-hero-welcome-card img { display:block; width:100%; height:100%; }
   .db-hero-welcome-card img { object-fit:cover; }
-  .db-overview-card { position:relative; display:block; min-height:175px; overflow:hidden; padding:20px 20px 16px; border:2px solid #9d7423; border-radius:12px; color:#fff; background:linear-gradient(135deg,#b98d31 0%,#e1c56c 48%,#a77a27 100%); box-shadow:inset 0 0 0 2px rgba(255,255,255,.32),0 6px 16px rgba(73,54,17,.15); text-decoration:none; transition:transform .2s ease,box-shadow .2s ease; }
+  .db-overview-card { position:relative; display:block; min-height:175px; height:100%; overflow:hidden; padding:20px 20px 16px; border:2px solid #9d7423; border-radius:12px; color:#fff; background:linear-gradient(135deg,#b98d31 0%,#e1c56c 48%,#a77a27 100%); box-shadow:inset 0 0 0 2px rgba(255,255,255,.32),0 6px 16px rgba(73,54,17,.15); text-decoration:none; transition:transform .2s ease,box-shadow .2s ease; }
   .db-overview-card:hover { color:#fff; transform:translateY(-3px); box-shadow:inset 0 0 0 2px rgba(255,255,255,.42),0 10px 22px rgba(73,54,17,.22); }
   .db-overview-card::after { content:''; position:absolute; width:130px; height:130px; right:-26px; top:-38px; border:1px solid rgba(255,255,255,.22); border-radius:50%; box-shadow:0 0 0 12px rgba(255,255,255,.05),0 0 0 25px rgba(255,255,255,.035); pointer-events:none; }
   .db-overview-label { display:block; color:rgba(255,255,255,.95); font-size:1.02rem; font-weight:700; letter-spacing:0.3px; }
@@ -30,6 +30,87 @@
   .db-overview-icon { position:absolute; right:18px; top:18px; color:rgba(255,255,255,.88); font-size:1.35rem; }
   .db-overview-spark { display:block; width:100%; height:40px; margin-top:10px; opacity:.92; }
   .db-overview-spark path { fill:none; stroke:rgba(255,255,255,.96); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ── Gold Feature Cards (Package Amount & ID Status) ── */
+  .db-gold-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 175px;
+    height: 100%;
+    overflow: hidden;
+    padding: 24px 24px 22px;
+    border: 2px solid #8f6718;
+    border-radius: 14px;
+    color: #fff;
+    background: linear-gradient(125deg, #b58828 0%, #d3aa47 24%, #ecd483 52%, #d7af4c 78%, #b18426 100%);
+    box-shadow:
+      inset 0 0 0 2px rgba(178, 134, 42, 0.55),
+      inset 0 0 0 3.5px rgba(255, 248, 214, 0.42),
+      0 8px 20px rgba(73, 54, 17, 0.16);
+    text-decoration: none;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .db-gold-card:hover {
+    color: #fff;
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 0 0 2px rgba(178, 134, 42, 0.55),
+      inset 0 0 0 3.5px rgba(255, 250, 224, 0.55),
+      0 12px 24px rgba(73, 54, 17, 0.22);
+  }
+  .db-gold-card::before {
+    content: '';
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    right: -42px;
+    top: -36px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 249, 222, 0.22);
+    background: radial-gradient(circle, rgba(255, 249, 222, 0.08) 0%, rgba(255, 249, 222, 0.02) 65%, transparent 72%);
+    box-shadow: 0 0 0 26px rgba(255, 249, 222, 0.045), 0 0 0 27px rgba(255, 249, 222, 0.14);
+    pointer-events: none;
+  }
+  .db-gold-card-body {
+    position: relative;
+    z-index: 2;
+    padding-right: 76px;
+  }
+  .db-gold-card-label {
+    display: block;
+    color: rgba(255, 255, 255, 0.96);
+    font-size: clamp(0.78rem, 0.95vw, 0.94rem);
+    font-weight: 700;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+    line-height: 1.25;
+    text-shadow: 0 1px 2px rgba(75, 50, 5, 0.28);
+  }
+  .db-gold-card-value {
+    display: block;
+    margin-top: 16px;
+    color: #fff;
+    font-size: clamp(2rem, 2.5vw, 2.65rem);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    text-shadow: 0 2px 5px rgba(75, 50, 5, 0.26);
+  }
+  .db-gold-card-value--date {
+    font-size: clamp(1.35rem, 1.8vw, 1.95rem);
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .db-gold-card-art {
+    position: absolute;
+    right: 20px;
+    top: 18px;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 6px rgba(70, 46, 6, 0.22));
+  }
 
   /* ── Header & Summary (Wallet Card - High Lighted) ── */
   .wallet-header-card {
@@ -185,6 +266,12 @@
     .db-overview-value { font-size:2.05rem; margin-top:8px; font-weight:800; }
     .db-overview-icon { font-size:1.45rem; top:18px; right:20px; }
     .db-overview-spark { height:36px; margin-top:10px; }
+    .db-gold-card { min-height:148px; padding:22px 22px 20px; border-radius:14px; margin-bottom: 4px; }
+    .db-gold-card-body { padding-right: 78px; }
+    .db-gold-card-label { font-size:0.95rem; }
+    .db-gold-card-value { font-size:2.3rem; margin-top:14px; }
+    .db-gold-card-value--date { font-size:1.75rem; }
+    .db-gold-card-art { top:16px; right:18px; }
     .wallet-header-card { padding: 26px 20px !important; border-radius: 18px !important; }
     .wallet-balance { font-size: 2.45rem; }
     .stat-pill { padding: 14px 16px; border-radius: 12px; }
@@ -220,7 +307,7 @@
                 </div>
                 <h4 class="fw-bold mb-1 text-white">Activate Your Account to Start Daily Trading</h4>
                 <p class="mb-0 text-white-50" style="font-size: 0.9rem;">
-                  Pay ${{ number_format(\App\Models\AdminCharge::first()->activation_amount ?? 50.00, 2) }} USDT from your connected wallet to start earning $1 daily ROI and unlock binary matching commissions.
+                  Pay ${{ number_format(\App\Models\AdminCharge::first()->activation_amount ?? 50.00, 2) }} USDT from your connected wallet to start earning $1 daily ROI and unlock 10-level IB Income commissions.
                 </p>
               </div>
               <div>
@@ -245,37 +332,177 @@
       </div>
     </div>
 
+    @php
+      $resolvedPackageAmount = $packageAmount ?? ($user->is_paid ? ($user->getTotalDeposits() > 0 ? $user->getTotalDeposits() : ($user->agentCategory()?->unlock_balance ?? (\App\Models\AdminCharge::first()->activation_amount ?? 50))) : (float) $user->getTotalDeposits());
+      $formattedPackageAmount = fmod((float) $resolvedPackageAmount, 1) == 0.0
+          ? number_format((float) $resolvedPackageAmount, 0)
+          : number_format((float) $resolvedPackageAmount, 2);
+      $resolvedIdStatus = $idStatus ?? ($user->is_blocked ? 'BLOCKED' : ($user->is_paid ? 'ACTIVE' : 'INACTIVE'));
+    @endphp
     <div class="row g-3 mb-3">
       <div class="col-12 col-xl-3">
-        <a class="db-overview-card" href="{{ route('my-downline') }}">
-          <span class="db-overview-icon cil-arrow-left"></span>
-          <span class="db-overview-label">Left Users</span>
-          <strong class="db-overview-value">{{ number_format($leftUsersCount ?? $user->left_users_count ?? 0) }}</strong>
-          <svg class="db-overview-spark" viewBox="0 0 180 35" preserveAspectRatio="none" aria-hidden="true"><path d="M2 27 L24 24 L43 29 L67 14 L88 18 L111 9 L132 14 L151 5 L178 12" /></svg>
+        <a class="db-gold-card" href="{{ $user->is_paid ? route('member.wallet') : route('member.activate') }}">
+          <div class="db-gold-card-body">
+            <span class="db-gold-card-label">MY PACKAGE AMOUNT USDT</span>
+            <strong class="db-gold-card-value">${{ $formattedPackageAmount }}</strong>
+          </div>
+          <svg class="db-gold-card-art" width="54" height="60" viewBox="0 0 54 60" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="dbBagTop" x1="17" y1="3" x2="37" y2="16" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#a8761c"/>
+                <stop offset="50%" stop-color="#f5dc82"/>
+                <stop offset="100%" stop-color="#8c5f12"/>
+              </linearGradient>
+              <radialGradient id="dbBagBody" cx="38%" cy="34%" r="68%">
+                <stop offset="0%" stop-color="#fff1ad"/>
+                <stop offset="38%" stop-color="#e5be54"/>
+                <stop offset="78%" stop-color="#b48221"/>
+                <stop offset="100%" stop-color="#7c5310"/>
+              </radialGradient>
+              <linearGradient id="dbBagTie" x1="17" y1="14" x2="37" y2="18" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#5e3e0b"/>
+                <stop offset="50%" stop-color="#9a6b1d"/>
+                <stop offset="100%" stop-color="#4d3208"/>
+              </linearGradient>
+            </defs>
+            <path d="M18 6 C21 3, 24 6, 27 4 C30 6, 33 3, 36 6 L34 15 L20 15 Z" fill="url(#dbBagTop)" stroke="#7c5310" stroke-width="0.9" stroke-linejoin="round"/>
+            <path d="M23 6 L24 14 M27 5 L27 14 M31 6 L30 14" stroke="#855a11" stroke-width="0.9" stroke-linecap="round" opacity="0.65"/>
+            <path d="M19 17 C12 23, 6 34, 7.5 45 C9 53, 15 56, 27 56 C39 56, 45 53, 46.5 45 C48 34, 42 23, 35 17 Z" fill="url(#dbBagBody)" stroke="#7a520f" stroke-width="1"/>
+            <ellipse cx="21" cy="30" rx="7" ry="11" fill="#fff7cc" opacity="0.22" transform="rotate(-14 21 30)"/>
+            <rect x="17.5" y="13.5" width="19" height="4.2" rx="2.1" fill="url(#dbBagTie)" stroke="#472d06" stroke-width="0.7"/>
+            <text x="27" y="45" text-anchor="middle" fill="#3a2709" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="800">$</text>
+          </svg>
         </a>
       </div>
       <div class="col-12 col-xl-3">
-        <a class="db-overview-card" href="{{ route('my-downline') }}">
-          <span class="db-overview-icon cil-arrow-right"></span>
-          <span class="db-overview-label">Right Users</span>
-          <strong class="db-overview-value">{{ number_format($rightUsersCount ?? $user->right_users_count ?? 0) }}</strong>
-          <svg class="db-overview-spark" viewBox="0 0 180 35" preserveAspectRatio="none" aria-hidden="true"><path d="M2 28 L22 21 L44 25 L66 15 L87 20 L109 10 L129 16 L151 6 L178 12" /></svg>
+        <a class="db-gold-card" href="{{ $user->is_paid ? route('account.profile') : route('member.activate') }}">
+          <div class="db-gold-card-body">
+            <span class="db-gold-card-label">MY ID STATUS</span>
+            <strong class="db-gold-card-value">{{ $resolvedIdStatus }}</strong>
+          </div>
+          <svg class="db-gold-card-art" width="68" height="48" viewBox="0 0 68 48" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="dbIdCardBg" x1="2" y1="4" x2="62" y2="44" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#c99a34"/>
+                <stop offset="35%" stop-color="#f7e18c"/>
+                <stop offset="70%" stop-color="#d5a63d"/>
+                <stop offset="100%" stop-color="#9e711a"/>
+              </linearGradient>
+              <linearGradient id="dbIdPhotoBg" x1="8" y1="12" x2="26" y2="34" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e5bc55"/>
+                <stop offset="100%" stop-color="#b58322"/>
+              </linearGradient>
+              <linearGradient id="dbIdCheckGreen" x1="46" y1="27" x2="64" y2="45" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#48c958"/>
+                <stop offset="100%" stop-color="#1b8a2e"/>
+              </linearGradient>
+              <linearGradient id="dbIdWarnAmber" x1="46" y1="27" x2="64" y2="45" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+              <linearGradient id="dbIdDangerRed" x1="46" y1="27" x2="64" y2="45" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ef4444"/>
+                <stop offset="100%" stop-color="#b91c1c"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="4" width="60" height="39" rx="5" fill="url(#dbIdCardBg)" stroke="#7c5410" stroke-width="1.2"/>
+            <rect x="3.5" y="5.5" width="57" height="36" rx="4" stroke="#fff7cf" stroke-width="0.9" opacity="0.65"/>
+            <rect x="8.5" y="12.5" width="18" height="22" rx="2.5" fill="url(#dbIdPhotoBg)" stroke="#7a520f" stroke-width="1.1"/>
+            <circle cx="17.5" cy="19.2" r="3.6" fill="#704a0c"/>
+            <path d="M11.2 31.8 C11.4 26.8, 23.6 26.8, 23.8 31.8 Z" fill="#704a0c"/>
+            <rect x="32" y="15.5" width="22" height="3.6" rx="1.8" fill="#8b6114"/>
+            <rect x="32" y="22.5" width="14.5" height="3.6" rx="1.8" fill="#8b6114"/>
+            @if($resolvedIdStatus === 'ACTIVE')
+              <circle cx="55.5" cy="36" r="9.5" fill="url(#dbIdCheckGreen)" stroke="#fff7d6" stroke-width="1.4"/>
+              <path d="M51.2 36.1 L54.2 39.1 L60.2 33.1" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            @elseif($resolvedIdStatus === 'BLOCKED')
+              <circle cx="55.5" cy="36" r="9.5" fill="url(#dbIdDangerRed)" stroke="#fff7d6" stroke-width="1.4"/>
+              <path d="M52 32.5 L59 39.5 M59 32.5 L52 39.5" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>
+            @else
+              <circle cx="55.5" cy="36" r="9.5" fill="url(#dbIdWarnAmber)" stroke="#fff7d6" stroke-width="1.4"/>
+              <path d="M55.5 31.5 V36.5" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>
+              <circle cx="55.5" cy="39.8" r="1.2" fill="#ffffff"/>
+            @endif
+          </svg>
         </a>
       </div>
       <div class="col-12 col-xl-3">
-        <a class="db-overview-card" href="{{ route('my-downline') }}">
-          <span class="db-overview-icon cil-people"></span>
-          <span class="db-overview-label">Total Users</span>
-          <strong class="db-overview-value">{{ number_format($totalUsersCount ?? $user->total_users_count ?? $totalMembers ?? 0) }}</strong>
-          <svg class="db-overview-spark" viewBox="0 0 180 35" preserveAspectRatio="none" aria-hidden="true"><path d="M2 26 Q40 25 62 15 T111 9 T178 13" /></svg>
+        <a class="db-gold-card" href="{{ route('my-downline') }}">
+          <div class="db-gold-card-body">
+            <span class="db-gold-card-label">TOTAL TEAM</span>
+            <strong class="db-gold-card-value">{{ number_format($totalUsersCount ?? $user->total_users_count ?? $totalMembers ?? 0) }}</strong>
+          </div>
+          <svg class="db-gold-card-art" width="66" height="52" viewBox="0 0 66 52" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="dbTeamSide" x1="6" y1="10" x2="58" y2="46" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f2d675"/>
+                <stop offset="55%" stop-color="#c6952c"/>
+                <stop offset="100%" stop-color="#875c11"/>
+              </linearGradient>
+              <linearGradient id="dbTeamCenter" x1="20" y1="6" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fff0a8"/>
+                <stop offset="42%" stop-color="#e4bb4f"/>
+                <stop offset="85%" stop-color="#ad7c1d"/>
+                <stop offset="100%" stop-color="#7c530f"/>
+              </linearGradient>
+            </defs>
+            {{-- Left Member --}}
+            <circle cx="16" cy="18" r="6" fill="url(#dbTeamSide)" stroke="#754f0d" stroke-width="1.1"/>
+            <path d="M5.5 40 C5.5 31.5, 10.5 27, 16 27 C21.5 27, 26.5 31.5, 26.5 40 C26.5 41.5, 25.3 42.5, 23.8 42.5 L8.2 42.5 C6.7 42.5, 5.5 41.5, 5.5 40 Z" fill="url(#dbTeamSide)" stroke="#754f0d" stroke-width="1.1"/>
+            {{-- Right Member --}}
+            <circle cx="50" cy="18" r="6" fill="url(#dbTeamSide)" stroke="#754f0d" stroke-width="1.1"/>
+            <path d="M39.5 40 C39.5 31.5, 44.5 27, 50 27 C55.5 27, 60.5 31.5, 60.5 40 C60.5 41.5, 59.3 42.5, 57.8 42.5 L42.2 42.5 C40.7 42.5, 39.5 41.5, 39.5 40 Z" fill="url(#dbTeamSide)" stroke="#754f0d" stroke-width="1.1"/>
+            {{-- Center Leader --}}
+            <circle cx="33" cy="15.5" r="7.5" fill="url(#dbTeamCenter)" stroke="#6d480a" stroke-width="1.2"/>
+            <circle cx="30.8" cy="13.2" r="2.2" fill="#fff7cc" opacity="0.4"/>
+            <path d="M19 44 C19 33, 25.2 27.5, 33 27.5 C40.8 27.5, 47 33, 47 44 C47 45.8, 45.5 47, 43.7 47 L22.3 47 C20.5 47, 19 45.8, 19 44 Z" fill="url(#dbTeamCenter)" stroke="#6d480a" stroke-width="1.2"/>
+            <path d="M24 34 C26.5 30.5, 30 29.5, 33 29.5" stroke="#fff7cf" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+          </svg>
         </a>
       </div>
       <div class="col-12 col-xl-3">
-        <a class="db-overview-card" href="{{ route('account.profile') }}">
-          <span class="db-overview-icon cil-calendar"></span>
-          <span class="db-overview-label">Activation date</span>
-          <strong class="db-overview-value" style="font-size:clamp(1.2rem, 1.6vw, 1.65rem); white-space:nowrap;">{{ $activationDate ?? $user->activation_date ?? 'Not Active' }}</strong>
-          <svg class="db-overview-spark" viewBox="0 0 180 35" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 L16 9 L16 27 L29 27 L29 13 L43 13 L43 30 L57 30 L57 17 L71 17 L71 7 L85 7 L85 26 L99 26 L99 11 L113 11 L113 29 L127 29 L127 5 L141 5 L141 20 L155 20 L155 8 L178 8" /></svg>
+        <a class="db-gold-card" href="{{ route('account.profile') }}">
+          <div class="db-gold-card-body">
+            <span class="db-gold-card-label">ACTIVATION DATE</span>
+            <strong class="db-gold-card-value db-gold-card-value--date">{{ $activationDate ?? $user->activation_date ?? 'Not Active' }}</strong>
+          </div>
+          <svg class="db-gold-card-art" width="58" height="54" viewBox="0 0 58 54" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="dbCalBody" x1="4" y1="9" x2="54" y2="50" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f7e18c"/>
+                <stop offset="48%" stop-color="#deb348"/>
+                <stop offset="100%" stop-color="#a5761c"/>
+              </linearGradient>
+              <linearGradient id="dbCalHeader" x1="4" y1="9" x2="54" y2="21" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#9e6f18"/>
+                <stop offset="50%" stop-color="#bf8b27"/>
+                <stop offset="100%" stop-color="#7c530e"/>
+              </linearGradient>
+              <linearGradient id="dbCalPin" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff2b2"/>
+                <stop offset="100%" stop-color="#a8761c"/>
+              </linearGradient>
+            </defs>
+            {{-- Calendar Base --}}
+            <rect x="4" y="10" width="50" height="40" rx="6" fill="url(#dbCalBody)" stroke="#754e0c" stroke-width="1.2"/>
+            <rect x="5.5" y="11.5" width="47" height="37" rx="4.8" stroke="#fff7cf" stroke-width="0.9" opacity="0.55"/>
+            {{-- Header Band --}}
+            <path d="M4 16 C4 12.7, 6.7 10, 10 10 L48 10 C51.3 10, 54 12.7, 54 16 L54 22 L4 22 Z" fill="url(#dbCalHeader)" stroke="#754e0c" stroke-width="1.1"/>
+            {{-- Binder Pins --}}
+            <rect x="15" y="5" width="5.5" height="10" rx="2.75" fill="url(#dbCalPin)" stroke="#6c470a" stroke-width="1"/>
+            <rect x="37.5" y="5" width="5.5" height="10" rx="2.75" fill="url(#dbCalPin)" stroke="#6c470a" stroke-width="1"/>
+            {{-- Date Grid --}}
+            <rect x="11" y="27" width="7" height="5.5" rx="1.4" fill="#8b6013" opacity="0.82"/>
+            <rect x="21" y="27" width="7" height="5.5" rx="1.4" fill="#8b6013" opacity="0.82"/>
+            <rect x="31" y="27" width="7" height="5.5" rx="1.4" fill="#8b6013" opacity="0.82"/>
+            <rect x="41" y="27" width="6" height="5.5" rx="1.4" fill="#8b6013" opacity="0.82"/>
+            <rect x="11" y="35.5" width="7" height="5.5" rx="1.4" fill="#8b6013" opacity="0.82"/>
+            <rect x="21" y="35.5" width="7" height="5.5" rx="1.4" fill="#8b6013" opacity="0.82"/>
+            <rect x="31" y="35.5" width="7" height="5.5" rx="1.4" fill="#8b6013" opacity="0.82"/>
+            {{-- Active Check Highlight --}}
+            <circle cx="45" cy="39.5" r="7.5" fill="#239e38" stroke="#fff6d1" stroke-width="1.3"/>
+            <path d="M41.7 39.6 L44 41.9 L48.5 37.3" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </a>
       </div>
     </div>

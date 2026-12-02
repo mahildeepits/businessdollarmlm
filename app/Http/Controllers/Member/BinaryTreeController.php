@@ -16,62 +16,110 @@ class BinaryTreeController extends Controller
 {
     public function index($treeId = 1){
         $user = \Auth::guard('member')->user();
-        $green_left = ($user->leftChild != null) ? $user->leftChild->paidUnpaidChilds(1)->count() : 0;
-        $green_right = ($user->rightChild != null) ? $user->rightChild->paidUnpaidChilds(1)->count() : 0;
-        $red_left = ($user->leftChild != null) ? $user->leftChild->paidUnpaidChilds(0)->count() : 0;
-        $red_right = ($user->rightChild != null) ? $user->rightChild->paidUnpaidChilds(0)->count() : 0;
-        return view('binary-tree.index', compact('green_left', 'green_right', 'red_left', 'red_right'));
+        $totalDirects = $user->allChildMembers()->count();
+        $paidDirects = $user->allChildMembers()->where('is_paid', 1)->count();
+        $unlockedLevels = min(10, $paidDirects);
+        $totalTeam = $user->total_users_count;
+
+        return view('binary-tree.index', compact('totalDirects', 'paidDirects', 'unlockedLevels', 'totalTeam'));
     }
 
-    public function tree(Request $request, $number){
+    public function tree(Request $request, $number = 1){
         $loggedInUser = \Auth::guard('member')->user();
         $number = $number ?? 1;
 
-        $username = User::with(['position_rel' => function($query) use ($number){
-            return $query->where(['tree_id' => $number]);
-        }]);
+        $requestedUsername = trim((string) $request->input('username', ''));
+        $targetUsername = $requestedUsername !== '' ? $requestedUsername : $loggedInUser->member_id;
+        $searchNotice = null;
 
-        if ($request->has('username') && !empty($request->username)) {
-            $username = $username->where(['member_id' => $request->username])->first();
-        } else {
-            $username = $username->where(['member_id' => $loggedInUser->member_id])->first();
+        $relations = [
+            'latestUserAgentCategory.agentCategory',
+            'allChildMembers.latestUserAgentCategory.agentCategory',
+            'allChildMembers.allChildMembers',
+        ];
+
+        $currentUser = User::with($relations)->where('member_id', $targetUsername)->first();
+
+        if ($requestedUsername !== '' && !$currentUser) {
+            $searchNotice = "Member ID '{$requestedUsername}' was not found.";
         }
 
-        // Security check: restrict viewing to users in downline only (unless Company or Admin)
-        if ($username != null && $loggedInUser->member_id != 'Company' && $loggedInUser->role != 1) {
-            if (!in_array($loggedInUser->id, $username->parentStringArray())) {
-                $username = User::with(['position_rel' => function($query) use ($number){
-                    return $query->where(['tree_id' => $number]);
-                }])->where(['member_id' => $loggedInUser->member_id])->first();
-            }
-        }
+        // Build sponsor chain from currentUser up to loggedInUser (or root) for security & breadcrumbs
+        $buildSponsorChain = function ($target) use ($loggedInUser) {
+            $chain = [];
+            $visited = [];
+            $cursor = $target;
+            $isAdminOrCompany = (in_array(strtolower($loggedInUser->member_id), ['company', 'admin']) || $loggedInUser->role == 1);
+            $foundLoggedIn = ($target->id == $loggedInUser->id);
 
-        if (!$username) {
-            $username = User::with(['position_rel' => function($query) use ($number){
-                return $query->where(['tree_id' => $number]);
-            }])->where(['member_id' => $loggedInUser->member_id])->first();
-        }
-
-        // Upward navigation logic
-        if ($request->has('username') && !empty($request->username)) {
-            $currentPos = Position::where(['user_id' => $username->member_id, 'tree_id' => 1])->first();
-            if ($currentPos != null) {
-                if ($username->member_id == $currentPos->parent_id ||
-                    $currentPos->parent_id == 'Company' || 
-                    strtoupper($request->username) == strtoupper($loggedInUser->member_id) || 
-                    $loggedInUser->member_id == $username->member_id) {
-                    $previousUser = false;
-                } else {
-                    $previousUser = $currentPos->parent_id;
+            while ($cursor && !isset($visited[$cursor->id])) {
+                $visited[$cursor->id] = true;
+                array_unshift($chain, $cursor);
+                if ($cursor->id == $loggedInUser->id) {
+                    $foundLoggedIn = true;
+                    break;
                 }
-            } else {
-                $previousUser = false;
+                if (empty($cursor->sponsor_id) || in_array(strtolower($cursor->sponsor_id), ['company', 'admin'])) {
+                    break;
+                }
+                $cursor = User::where('member_id', $cursor->sponsor_id)->first();
             }
-        } else {
-            $previousUser = false;
+
+            return [
+                'authorized' => ($foundLoggedIn || $isAdminOrCompany),
+                'chain'      => $chain,
+            ];
+        };
+
+        $breadcrumbs = [];
+        $currentDepth = 0;
+
+        if ($currentUser) {
+            $trail = $buildSponsorChain($currentUser);
+            if (!$trail['authorized']) {
+                $searchNotice = "Member '{$currentUser->member_id}' is not in your downline network.";
+                $currentUser = null;
+            } else {
+                $chain = $trail['chain'];
+                $currentDepth = max(0, count($chain) - 1);
+                foreach ($chain as $idx => $node) {
+                    $breadcrumbs[] = [
+                        'member_id'  => $node->member_id,
+                        'name'       => $node->name,
+                        'is_current' => ($node->id == $currentUser->id),
+                    ];
+                }
+            }
         }
 
-        return view('binary-tree.tree', ['username' => $username, 'previousUser' => $previousUser]);
+        if (!$currentUser) {
+            $currentUser = User::with($relations)->where('member_id', $loggedInUser->member_id)->first();
+            $currentDepth = 0;
+            $breadcrumbs = [[
+                'member_id'  => $loggedInUser->member_id,
+                'name'       => $loggedInUser->name,
+                'is_current' => true,
+            ]];
+        }
+
+        // Determine upward navigation (previous sponsor in hierarchy)
+        $previousUser = false;
+        if ($currentUser->member_id != $loggedInUser->member_id && !empty($currentUser->sponsor_id) && !in_array(strtolower($currentUser->sponsor_id), ['company', 'admin'])) {
+            $previousUser = $currentUser->sponsor_id;
+        }
+
+        // Direct referrals of current focus user
+        $children = $currentUser->allChildMembers;
+
+        return view('binary-tree.tree', [
+            'username'     => $currentUser,
+            'children'     => $children,
+            'previousUser' => $previousUser,
+            'breadcrumbs'  => $breadcrumbs,
+            'loggedInUser' => $loggedInUser,
+            'currentDepth' => $currentDepth,
+            'searchNotice' => $searchNotice,
+        ]);
     }
 
     public function updateLeftRightCount(){
@@ -105,12 +153,52 @@ class BinaryTreeController extends Controller
         return view('binary-tree.directs',compact('directs'));
     }
 
-    public function downline(){
-        $user = \Auth::guard('member')->user()->member_id;
-        $leftUsers = Position::findPosition($user, 'left');
-        $rightUsers = Position::findPosition($user, 'right');
-        $childs = getSponsoredChilds([$user]);
-        return view('binary-tree.downline', compact('leftUsers', 'rightUsers', 'childs'));
+    public function downline(Request $request){
+        $authMemberId = \Auth::guard('member')->user()->member_id;
+        $selectedLevel = $request->get('level', 'all');
+
+        $downline = collect();
+        $levelCounts = [];
+        $levelIds = [$authMemberId];
+        $visited = [$authMemberId => true];
+        $level = 1;
+
+        while ($level <= 10 && !empty($levelIds)) {
+            $currentLevelUsers = User::with(['latestUserAgentCategory.agentCategory', 'allChildMembers'])
+                ->whereIn('sponsor_id', $levelIds)
+                ->get()
+                ->filter(function ($u) use (&$visited) {
+                    if (isset($visited[$u->member_id])) {
+                        return false;
+                    }
+                    $visited[$u->member_id] = true;
+                    return true;
+                })
+                ->values();
+
+            if ($currentLevelUsers->isEmpty()) {
+                break;
+            }
+
+            $levelCounts[$level] = $currentLevelUsers->count();
+
+            foreach ($currentLevelUsers as $user) {
+                $downline->push((object)[
+                    'level' => $level,
+                    'user'  => $user,
+                ]);
+            }
+
+            $levelIds = $currentLevelUsers->pluck('member_id')->toArray();
+            $level++;
+        }
+
+        $filteredDownline = $downline;
+        if ($selectedLevel !== 'all' && is_numeric($selectedLevel)) {
+            $filteredDownline = $downline->where('level', (int)$selectedLevel);
+        }
+
+        return view('binary-tree.downline', compact('downline', 'filteredDownline', 'levelCounts', 'selectedLevel'));
     }
 
     public function downlineBusiness(Request $request){
@@ -124,12 +212,21 @@ class BinaryTreeController extends Controller
 
         $downline = collect();
         $levelIds = [$authMemberId];
+        $visited = [$authMemberId => true];
         $level = 1;
 
         while ($level <= 10 && !empty($levelIds)) {
             $currentLevelUsers = User::with(['latestUserAgentCategory.agentCategory'])
                 ->whereIn('sponsor_id', $levelIds)
-                ->get();
+                ->get()
+                ->filter(function ($u) use (&$visited) {
+                    if (isset($visited[$u->member_id])) {
+                        return false;
+                    }
+                    $visited[$u->member_id] = true;
+                    return true;
+                })
+                ->values();
 
             if ($currentLevelUsers->isEmpty()) {
                 break;
@@ -209,7 +306,6 @@ class BinaryTreeController extends Controller
         $request->validate([
             'role' => 'required',
             'sponsor_id' => 'required',
-            'position' => 'required|in:left,right',
             'name' => 'required',
             'password' => 'required',
             'email' => 'required|email|unique:users,email',
@@ -222,13 +318,13 @@ class BinaryTreeController extends Controller
             'inspirations' => 'required',
         ]);
         $data = $request->only('role','sponsor_id','name','email','mobile');
-        $position = $request->position ?? 'left';
         $data['password'] = \Hash::make($request->password);
         $data['enc_password'] = \Crypt::encrypt($request->password);
         $data['is_paid'] = 0;
         $data['user_icon'] = 'userunpaid.png';
         $data['member_id'] = $adminSettings->id_prefix . str_pad($userSeries->series, 5, 0, STR_PAD_LEFT);
-        $data['parent_leg'] = $position;
+        $data['parent_id'] = $request->sponsor_id;
+        $data['parent_leg'] = null;
         $additionalInfo = $request->only('education','tech_education','language','skills','experiences','inspirations');
         try {
             $user = User::create($data);
@@ -236,28 +332,6 @@ class BinaryTreeController extends Controller
                 $additionalInfo['user_id'] = $user->id;
                 $userSeries->series = $userSeries->series + 1;
                 $userSeries->save();
-
-                // Binary Placement
-                $placementDetails = [
-                    'sponsor' => $request->sponsor_id,
-                    'position' => $position,
-                    'parent_id' => $request->parent_id ?? null,
-                ];
-                $parentId = $authController->putPositions($user, $placementDetails);
-                $user->parent_id = $parentId;
-                $user->parent_leg = $position;
-                $user->save();
-
-                $parentMember = User::where('member_id', $parentId)->first();
-                if ($parentMember) {
-                    if ($position == 'left') {
-                        $parentMember->leftChild()->associate($user);
-                    } else {
-                        $parentMember->rightChild()->associate($user);
-                    }
-                    $parentMember->save();
-                    $authController->updateParentCounts($user);
-                }
 
                 $authController->updateParentString($user);
                 UserAdditionalInfo::create($additionalInfo);
